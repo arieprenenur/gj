@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B3966" />
   <title>GJ SERVICE — Service AC, Toren Air, Motor & Kendaraan Listrik</title>
 
   <!-- PWA Manifest via Data URI (Single-File PWA siap GitHub + Vercel) -->
@@ -68,11 +69,6 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(226, 232, 240, 0.9);
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
     .qr-box img, .qr-box canvas {
       display: block !important;
       margin: 0 auto;
@@ -127,364 +123,85 @@
 
   <script type="module">
     // =========================================================================
-    // 1. SAKLAR DEPLOYMENT & KONFIGURASI SUPABASE (GITHUB + VERCEL READY)
+    // 1. KONFIGURASI SUPABASE PRODUKSI (GITHUB + VERCEL READY)
     // =========================================================================
-    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Supabase
+    const IS_PREVIEW = false;
 
     const SUPABASE_URL = "zyyljnunpcfuzremtind.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_jVDKc3Q1FsRAYSAWudc3wA_6wbWdzWd";
 
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    let supabase = null;
-    if (!IS_PREVIEW && SUPABASE_URL !== "https://YOUR_PROJECT_ID.supabase.co" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY") {
-      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-
-    // =========================================================================
-    // 2. ILUSTRASI VEKTOR SVG KUSTOM (100% AKURAT & ANTI-BROKEN UNTUK TIAP JASA)
-    // =========================================================================
-    const svgToUri = (svgMarkup) => {
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup.trim());
+    const normalizeSupabaseUrl = (rawUrl) => {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        return trimmed;
+      }
+      return `https://${trimmed}`;
     };
 
-    const SERVICE_ILLUSTRATIONS = {
-      // Hero Card 1: AC Split + Toren Air Bersih
-      heroAcToren: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
-          <defs>
-            <linearGradient id="bgAc" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#072747"/>
-              <stop offset="55%" stop-color="#0D6EFD"/>
-              <stop offset="100%" stop-color="#38BDF8"/>
-            </linearGradient>
-            <linearGradient id="torenGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#F97316"/>
-              <stop offset="50%" stop-color="#FB923C"/>
-              <stop offset="100%" stop-color="#EA580C"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#bgAc)"/>
-          <circle cx="540" cy="70" r="110" fill="#FFFFFF" fill-opacity="0.07"/>
-          <circle cx="90" cy="310" r="95" fill="#38BDF8" fill-opacity="0.14"/>
-          <!-- Indoor AC Split Unit -->
-          <rect x="44" y="54" width="310" height="96" rx="18" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3"/>
-          <rect x="64" y="72" width="210" height="8" rx="4" fill="#E2E8F0"/>
-          <rect x="292" y="70" width="44" height="18" rx="5" fill="#0B3966"/>
-          <text x="314" y="83" font-family="sans-serif" font-size="11" font-weight="800" fill="#38BDF8" text-anchor="middle">16°C</text>
-          <rect x="64" y="122" width="270" height="14" rx="5" fill="#0284C7"/>
-          <line x1="74" y1="129" x2="324" y2="129" stroke="#BAE6FD" stroke-width="2" stroke-dasharray="10 6"/>
-          <!-- Cool Air Waves -->
-          <path d="M95 152 Q85 182 102 208 T96 258" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round"/>
-          <path d="M155 152 Q145 182 162 208 T156 258" fill="none" stroke="#BAE6FD" stroke-width="5" stroke-linecap="round"/>
-          <path d="M215 152 Q205 182 222 208 T216 258" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round"/>
-          <path d="M275 152 Q265 182 282 208 T276 258" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round"/>
-          <!-- Water Tank (Toren Air) -->
-          <rect x="445" y="76" width="84" height="16" rx="6" fill="#C2410C"/>
-          <rect x="415" y="90" width="144" height="178" rx="28" fill="url(#torenGrad)" stroke="#FFEDD5" stroke-width="3"/>
-          <line x1="418" y1="138" x2="556" y2="138" stroke="#9A3412" stroke-width="4" opacity="0.45"/>
-          <line x1="418" y1="184" x2="556" y2="184" stroke="#9A3412" stroke-width="4" opacity="0.45"/>
-          <line x1="418" y1="228" x2="556" y2="228" stroke="#9A3412" stroke-width="4" opacity="0.45"/>
-          <!-- Water Droplet Badge -->
-          <circle cx="487" cy="180" r="28" fill="#FFFFFF" fill-opacity="0.92"/>
-          <path d="M487 161 C487 161 473 177 473 186 A14 14 0 0 0 501 186 C501 177 487 161 487 161 Z" fill="#0284C7"/>
-          <!-- Clean Pipe -->
-          <path d="M559 242 H596 V282 H390" fill="none" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      `),
+    const resolvedSupabaseUrl = normalizeSupabaseUrl(SUPABASE_URL);
+    const supabase = resolvedSupabaseUrl && SUPABASE_ANON_KEY
+      ? createClient(resolvedSupabaseUrl, SUPABASE_ANON_KEY)
+      : null;
 
-      // Hero Card 2: Bengkel Motor & Kendaraan Listrik (EV)
-      heroMotorEv: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
-          <defs>
-            <linearGradient id="bgEv" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0F172A"/>
-              <stop offset="60%" stop-color="#1E293B"/>
-              <stop offset="100%" stop-color="#B45309"/>
-            </linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#bgEv)"/>
-          <circle cx="515" cy="115" r="120" fill="#F59E0B" fill-opacity="0.14"/>
-          <line x1="40" y1="286" x2="600" y2="286" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
-          <!-- Modern Scooter / Electric Motor Silhouette -->
-          <circle cx="175" cy="236" r="46" fill="#0F172A" stroke="#F8FAFC" stroke-width="10"/>
-          <circle cx="175" cy="236" r="18" fill="#F59E0B"/>
-          <circle cx="425" cy="236" r="46" fill="#0F172A" stroke="#F8FAFC" stroke-width="10"/>
-          <circle cx="425" cy="236" r="18" fill="#38BDF8"/>
-          <!-- Scooter Body -->
-          <path d="M175 236 L215 152 L252 152 L268 206 L342 206 L364 148 L438 156 L425 236 Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M254 146 H348 C358 146 364 156 356 164 H250 Z" fill="#0F172A"/>
-          <path d="M204 114 L224 152" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round"/>
-          <rect x="188" y="106" width="32" height="12" rx="6" fill="#38BDF8"/>
-          <!-- EV Battery & Lightning Bolt Panel -->
-          <rect x="478" y="64" width="114" height="148" rx="18" fill="#1E293B" stroke="#FBBF24" stroke-width="3"/>
-          <rect x="515" y="52" width="40" height="12" rx="4" fill="#FBBF24"/>
-          <rect x="496" y="88" width="78" height="24" rx="6" fill="#10B981"/>
-          <rect x="496" y="120" width="78" height="24" rx="6" fill="#10B981"/>
-          <rect x="496" y="152" width="78" height="24" rx="6" fill="#34D399"/>
-          <polygon points="542,78 518,136 536,136 526,188 558,124 538,124" fill="#FEF08A" stroke="#0F172A" stroke-width="2"/>
-          <!-- Wrench Icon Top Left -->
-          <circle cx="96" cy="94" r="38" fill="#FFFFFF" fill-opacity="0.1"/>
-          <path d="M110 74 A16 16 0 0 0 88 94 L72 110 A6 6 0 0 0 80 118 L96 102 A16 16 0 0 0 116 80 L106 90 L100 84 Z" fill="#FBBF24"/>
-        </svg>
-      `),
-
-      // Divisi AC 1: Cuci AC
-      cuciAc: svgToUri(`
+    // =========================================================================
+    // 2. ASET FOTO LAYANAN & FALLBACK AMAN BILA FILE BELUM ADA
+    // =========================================================================
+    const makeFallbackSvgUri = (label, accentHex = '#38BDF8', bgStart = '#072747', bgEnd = '#0B3966') => {
+      const safeLabel = String(label || 'GJ SERVICE').replace(/[<>&"]/g, '');
+      const svg = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
           <defs>
-            <linearGradient id="gCuciAc" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0B3966"/>
-              <stop offset="100%" stop-color="#0284C7"/>
+            <linearGradient id="fbGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bgStart}"/>
+              <stop offset="100%" stop-color="${bgEnd}"/>
             </linearGradient>
           </defs>
-          <rect width="600" height="320" fill="url(#gCuciAc)"/>
-          <rect x="130" y="42" width="340" height="104" rx="20" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="4"/>
-          <rect x="155" y="64" width="230" height="10" rx="5" fill="#E2E8F0"/>
-          <rect x="405" y="60" width="42" height="18" rx="5" fill="#0EA5E9"/>
-          <rect x="155" y="116" width="290" height="14" rx="6" fill="#0369A1"/>
-          <!-- Water Jet Spray & Sparkles -->
-          <path d="M110 245 L220 142" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
-          <path d="M220 142 L195 178 M220 142 L252 168 M220 142 L224 185" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="310" cy="185" r="7" fill="#BAE6FD"/>
-          <circle cx="355" cy="205" r="10" fill="#E0F2FE"/>
-          <circle cx="400" cy="180" r="6" fill="#7DD3FC"/>
-          <path d="M360 154 L365 166 L377 171 L365 176 L360 188 L355 176 L343 171 L355 166 Z" fill="#FDE047"/>
-          <path d="M275 196 L279 205 L288 209 L279 213 L275 222 L271 213 L262 209 L271 205 Z" fill="#FFFFFF"/>
+          <rect width="600" height="320" fill="url(#fbGrad)"/>
+          <circle cx="510" cy="70" r="95" fill="${accentHex}" fill-opacity="0.14"/>
+          <circle cx="95" cy="260" r="80" fill="${accentHex}" fill-opacity="0.1"/>
+          <rect x="235" y="76" width="130" height="52" rx="14" fill="#FFFFFF" fill-opacity="0.12" stroke="${accentHex}" stroke-width="2.5"/>
+          <text x="300" y="110" font-family="sans-serif" font-size="24" font-weight="900" fill="#FFFFFF" text-anchor="middle">GJ</text>
+          <text x="300" y="176" font-family="sans-serif" font-size="22" font-weight="800" fill="#FFFFFF" text-anchor="middle">${safeLabel}</text>
+          <text x="300" y="208" font-family="sans-serif" font-size="13" font-weight="600" fill="${accentHex}" text-anchor="middle">GJ SERVICE • MAJALAYA KARAWANG</text>
         </svg>
-      `),
+      `.trim();
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
 
-      // Divisi AC 2: Service AC (Manifold Gauge & Perbaikan)
-      serviceAc: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gSrvAc" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0F172A"/>
-              <stop offset="100%" stop-color="#1D4ED8"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gSrvAc)"/>
-          <!-- Outdoor Condenser Unit -->
-          <rect x="90" y="64" width="240" height="190" rx="18" fill="#F8FAFC" stroke="#93C5FD" stroke-width="4"/>
-          <circle cx="195" cy="159" r="66" fill="#1E293B" stroke="#CBD5E1" stroke-width="6"/>
-          <path d="M195 159 L195 103 A56 56 0 0 1 243 131 Z" fill="#38BDF8"/>
-          <path d="M195 159 L243 187 A56 56 0 0 1 195 215 Z" fill="#38BDF8"/>
-          <path d="M195 159 L147 187 A56 56 0 0 1 147 131 Z" fill="#38BDF8"/>
-          <circle cx="195" cy="159" r="14" fill="#F8FAFC"/>
-          <!-- Manifold Freon Pressure Gauges -->
-          <circle cx="415" cy="128" r="44" fill="#FFFFFF" stroke="#38BDF8" stroke-width="6"/>
-          <line x1="415" y1="128" x2="438" y2="108" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="515" cy="128" r="44" fill="#FFFFFF" stroke="#F43F5E" stroke-width="6"/>
-          <line x1="515" y1="128" x2="534" y2="112" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
-          <rect x="442" y="168" width="46" height="24" rx="6" fill="#F59E0B"/>
-          <path d="M415 172 V225 H330" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
-          <path d="M515 172 V242 H330" fill="none" stroke="#F43F5E" stroke-width="6" stroke-linecap="round"/>
-        </svg>
-      `),
+    const SERVICE_MEDIA = {
+      cuciAc: {
+        src: 'assets/cuci-ac.jpg',
+        fallback: makeFallbackSvgUri('Cuci AC & Pendingin', '#38BDF8', '#072747', '#0284C7')
+      },
+      cuciToren: {
+        src: 'assets/cuci-toren.jpg',
+        fallback: makeFallbackSvgUri('Cuci & Kuras Toren Air', '#38BDF8', '#0C4A6E', '#0D9488')
+      },
+      servisMotor: {
+        src: 'assets/servis-motor.jpg',
+        fallback: makeFallbackSvgUri('Bengkel & Service Motor', '#FBBF24', '#0F172A', '#B45309')
+      },
+      servisSepedaListrik: {
+        src: 'assets/servis-sepeda-listrik.jpg',
+        fallback: makeFallbackSvgUri('Sepeda & Motor Listrik', '#FBBF24', '#064E3B', '#0284C7')
+      }
+    };
 
-      // Divisi AC 3: Pasang AC Baru (Indoor + Outdoor + Pipa Tembaga)
-      pasangAc: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gPasangAc" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#075985"/>
-              <stop offset="100%" stop-color="#2563EB"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gPasangAc)"/>
-          <!-- Indoor Unit Top Left -->
-          <rect x="55" y="48" width="240" height="76" rx="14" fill="#FFFFFF"/>
-          <rect x="75" y="102" width="200" height="10" rx="5" fill="#0284C7"/>
-          <rect x="242" y="62" width="34" height="14" rx="4" fill="#10B981"/>
-          <!-- Connecting Refrigerant Pipe -->
-          <path d="M295 92 H355 V200 H385" fill="none" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M295 106 H340 V216 H385" fill="none" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Outdoor Unit Bottom Right -->
-          <rect x="385" y="132" width="165" height="136" rx="14" fill="#F8FAFC"/>
-          <circle cx="452" cy="200" r="44" fill="#0F172A" stroke="#CBD5E1" stroke-width="4"/>
-          <circle cx="452" cy="200" r="12" fill="#38BDF8"/>
-          <!-- NEW Badge -->
-          <rect x="65" y="164" width="136" height="44" rx="12" fill="#F59E0B"/>
-          <text x="133" y="192" font-family="sans-serif" font-size="18" font-weight="900" fill="#0F172A" text-anchor="middle">UNIT BARU</text>
-        </svg>
-      `),
-
-      // Divisi AC 4: Cuci Toren Air
-      cuciToren: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gToren" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0C4A6E"/>
-              <stop offset="100%" stop-color="#0284C7"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gToren)"/>
-          <!-- Water Tank -->
-          <rect x="246" y="34" width="108" height="20" rx="8" fill="#C2410C"/>
-          <rect x="206" y="52" width="188" height="216" rx="34" fill="#F97316" stroke="#FFEDD5" stroke-width="4"/>
-          <line x1="210" y1="108" x2="390" y2="108" stroke="#9A3412" stroke-width="5" opacity="0.4"/>
-          <line x1="210" y1="162" x2="390" y2="162" stroke="#9A3412" stroke-width="5" opacity="0.4"/>
-          <line x1="210" y1="214" x2="390" y2="214" stroke="#9A3412" stroke-width="5" opacity="0.4"/>
-          <!-- Crystal Clean Water Drop & Sparkles -->
-          <circle cx="300" cy="162" r="46" fill="#FFFFFF" fill-opacity="0.95"/>
-          <path d="M300 130 C300 130 276 158 276 173 A24 24 0 0 0 324 173 C324 158 300 130 300 130 Z" fill="#0284C7"/>
-          <path d="M135 120 L142 136 L158 143 L142 150 L135 166 L128 150 L112 143 L128 136 Z" fill="#BAE6FD"/>
-          <path d="M462 96 L468 110 L482 116 L468 122 L462 136 L456 122 L442 116 L456 110 Z" fill="#FDE047"/>
-        </svg>
-      `),
-
-      // Divisi AC 5: DLL Layanan Air & Pompa
-      pompaAir: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gPompa" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0B3966"/>
-              <stop offset="100%" stop-color="#0D9488"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gPompa)"/>
-          <!-- Water Pump Motor & Pressure Tank -->
-          <rect x="175" y="135" width="160" height="92" rx="22" fill="#38BDF8" stroke="#E0F2FE" stroke-width="4"/>
-          <circle cx="365" cy="181" r="48" fill="#F8FAFC" stroke="#0284C7" stroke-width="6"/>
-          <circle cx="365" cy="181" r="18" fill="#0B3966"/>
-          <!-- Pressure Switch Top -->
-          <circle cx="265" cy="96" r="32" fill="#EF4444" stroke="#FFFFFF" stroke-width="4"/>
-          <rect x="255" y="124" width="20" height="16" fill="#CBD5E1"/>
-          <!-- Pipes -->
-          <path d="M90 181 H175" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
-          <path d="M365 133 V64 H490" fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      `),
-
-      // Divisi Motor 1: Ganti Oli
-      gantiOli: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gOli" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0F172A"/>
-              <stop offset="100%" stop-color="#B45309"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gOli)"/>
-          <!-- Engine Oil Bottle -->
-          <path d="M215 95 L255 62 H325 V95 L345 115 V255 C345 268 335 278 322 278 H218 C205 278 195 268 195 255 V115 Z" fill="#F59E0B" stroke="#FEF3C7" stroke-width="4"/>
-          <rect x="272" y="42" width="44" height="20" rx="5" fill="#EF4444"/>
-          <rect x="220" y="142" width="100" height="72" rx="10" fill="#0F172A"/>
-          <text x="270" y="174" font-family="sans-serif" font-size="18" font-weight="900" fill="#FBBF24" text-anchor="middle">10W-40</text>
-          <text x="270" y="198" font-family="sans-serif" font-size="12" font-weight="800" fill="#FFFFFF" text-anchor="middle">SYNTHETIC</text>
-          <!-- Golden Oil Drop -->
-          <path d="M425 118 C425 118 388 164 388 188 A37 37 0 0 0 462 188 C462 164 425 118 425 118 Z" fill="#FBBF24" stroke="#FEF08A" stroke-width="4"/>
-        </svg>
-      `),
-
-      // Divisi Motor 2: Tune Up
-      tuneUp: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gTune" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1E293B"/>
-              <stop offset="100%" stop-color="#0369A1"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gTune)"/>
-          <!-- Tachometer / Speedometer Dial -->
-          <circle cx="300" cy="175" r="108" fill="#0F172A" stroke="#38BDF8" stroke-width="8"/>
-          <path d="M218 215 A92 92 0 1 1 382 215" fill="none" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 10"/>
-          <line x1="300" y1="175" x2="362" y2="122" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="300" cy="175" r="16" fill="#F8FAFC"/>
-          <rect x="246" y="218" width="108" height="26" rx="8" fill="#10B981"/>
-          <text x="300" y="236" font-family="sans-serif" font-size="13" font-weight="900" fill="#FFFFFF" text-anchor="middle">PRIMA 100%</text>
-        </svg>
-      `),
-
-      // Divisi Motor 3: Service Motor (Roda & Kunci Pas)
-      serviceMotor: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gSrvMtr" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0F172A"/>
-              <stop offset="100%" stop-color="#334155"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gSrvMtr)"/>
-          <!-- Motorcycle Wheel & Disc Brake -->
-          <circle cx="240" cy="165" r="95" fill="#1E293B" stroke="#F8FAFC" stroke-width="16"/>
-          <circle cx="240" cy="165" r="54" fill="none" stroke="#94A3B8" stroke-width="8" stroke-dasharray="12 6"/>
-          <circle cx="240" cy="165" r="22" fill="#F59E0B"/>
-          <!-- Heavy Mechanic Wrench -->
-          <path d="M452 78 A34 34 0 0 0 406 118 L344 180 A14 14 0 0 0 364 200 L426 138 A34 34 0 0 0 466 92 L446 112 L432 98 Z" fill="#FBBF24" stroke="#0F172A" stroke-width="3"/>
-        </svg>
-      `),
-
-      // Divisi Motor 4: Service Sepeda Listrik (E-Bike)
-      sepedaListrik: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gEbike" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#064E3B"/>
-              <stop offset="100%" stop-color="#0284C7"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gEbike)"/>
-          <!-- E-Bike Wheels -->
-          <circle cx="170" cy="215" r="46" fill="none" stroke="#F8FAFC" stroke-width="10"/>
-          <circle cx="410" cy="215" r="46" fill="none" stroke="#F8FAFC" stroke-width="10"/>
-          <circle cx="410" cy="215" r="20" fill="#FBBF24"/>
-          <!-- E-Bike Frame & Battery Box -->
-          <path d="M170 215 L235 142 H335 L410 215 M235 142 L265 215 H410 M218 106 L245 142" fill="none" stroke="#34D399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="262" y="156" width="54" height="48" rx="8" fill="#0F172A" stroke="#FBBF24" stroke-width="3"/>
-          <polygon points="292,164 278,182 288,182 283,198 302,178 291,178" fill="#FBBF24"/>
-          <!-- Seat & Handlebar -->
-          <rect x="320" y="126" width="38" height="12" rx="6" fill="#0F172A"/>
-          <rect x="200" y="98" width="34" height="10" rx="5" fill="#F8FAFC"/>
-        </svg>
-      `),
-
-      // Divisi Motor 5: Service Motor Listrik (EV Scooter)
-      motorListrik: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gEvMtr" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#0B3966"/>
-              <stop offset="55%" stop-color="#1E293B"/>
-              <stop offset="100%" stop-color="#D97706"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gEvMtr)"/>
-          <!-- Futuristic Electric Scooter -->
-          <circle cx="165" cy="222" r="44" fill="#0F172A" stroke="#38BDF8" stroke-width="10"/>
-          <circle cx="415" cy="222" r="44" fill="#0F172A" stroke="#FBBF24" stroke-width="10"/>
-          <circle cx="415" cy="222" r="18" fill="#FBBF24"/>
-          <path d="M165 222 L205 135 L245 135 L260 192 L345 192 L370 135 L435 148 L415 222 Z" fill="#F8FAFC"/>
-          <rect x="255" y="124" width="95" height="14" rx="7" fill="#0F172A"/>
-          <!-- Charging Plug & EV Lightning -->
-          <circle cx="495" cy="96" r="42" fill="#F59E0B"/>
-          <polygon points="502,68 478,100 494,100 486,126 514,92 498,92" fill="#0F172A"/>
-        </svg>
-      `),
-
-      // Divisi Motor 6: DLL Sparepart & Aksesoris
-      sparepartMotor: svgToUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
-          <defs>
-            <linearGradient id="gSp" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#1E293B"/>
-              <stop offset="100%" stop-color="#78350F"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="320" fill="url(#gSp)"/>
-          <!-- Sprocket Gear -->
-          <circle cx="235" cy="165" r="76" fill="none" stroke="#FBBF24" stroke-width="18" stroke-dasharray="18 12"/>
-          <circle cx="235" cy="165" r="46" fill="#0F172A" stroke="#F8FAFC" stroke-width="6"/>
-          <circle cx="235" cy="165" r="18" fill="#F59E0B"/>
-          <!-- Spark Plug & Battery Module -->
-          <rect x="365" y="95" width="120" height="135" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/>
-          <rect x="385" y="78" width="24" height="17" rx="4" fill="#EF4444"/>
-          <rect x="441" y="78" width="24" height="17" rx="4" fill="#38BDF8"/>
-          <text x="425" y="168" font-family="sans-serif" font-size="22" font-weight="900" fill="#FBBF24" text-anchor="middle">12V / 48V</text>
-          <text x="425" y="194" font-family="sans-serif" font-size="12" font-weight="800" fill="#CBD5E1" text-anchor="middle">SPAREPART</text>
-        </svg>
-      `)
+    const renderServiceImg = (mediaObj, altText, className = 'w-full h-full object-cover') => {
+      const safeSrc = mediaObj?.src || mediaObj?.fallback;
+      const safeFallback = mediaObj?.fallback || '';
+      return `
+        <img
+          src="${safeSrc}"
+          data-fallback="${safeFallback}"
+          alt="${altText}"
+          onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){ this.src = this.dataset.fallback; }"
+          class="${className}"
+        />
+      `;
     };
 
     // =========================================================================
@@ -498,12 +215,12 @@
         {
           title: 'Service AC & Cuci Toren Air',
           badge: 'Divisi AC & Toren',
-          image: SERVICE_ILLUSTRATIONS.heroAcToren
+          media: SERVICE_MEDIA.cuciAc
         },
         {
           title: 'Bengkel Motor & Kendaraan Listrik',
           badge: 'Divisi Otomotif & EV',
-          image: SERVICE_ILLUSTRATIONS.heroMotorEv
+          media: SERVICE_MEDIA.servisMotor
         }
       ],
       contacts: [
@@ -515,7 +232,6 @@
           id: 'div-ac',
           title: 'Divisi AC & Toren Air',
           subtitle: 'Perawatan & Instalasi Pendingin Ruangan serta Penampungan Air Bersih',
-          theme: 'blue',
           icon: 'snowflake',
           services: [
             {
@@ -523,35 +239,35 @@
               desc: 'Pembersihan menyeluruh unit indoor & outdoor agar dingin maksimal dan hemat listrik.',
               icon: 'wind',
               badge: 'Paling Laris',
-              image: SERVICE_ILLUSTRATIONS.cuciAc
+              media: SERVICE_MEDIA.cuciAc
             },
             {
               name: 'Service AC',
               desc: 'Perbaikan AC tidak dingin, bocor air, isi/tambah freon R32/R410A, dan pengecekan modul.',
               icon: 'wrench',
               badge: 'Teknisi Ahli',
-              image: SERVICE_ILLUSTRATIONS.serviceAc
+              media: SERVICE_MEDIA.cuciAc
             },
             {
               name: 'Pasang AC Baru',
               desc: 'Instalasi unit AC baru maupun bongkar-pasang pindahan dengan standar vakum rapi.',
               icon: 'plus-square',
               badge: 'Instalasi Rapi',
-              image: SERVICE_ILLUSTRATIONS.pasangAc
+              media: SERVICE_MEDIA.cuciAc
             },
             {
               name: 'Cuci Toren Air',
               desc: 'Kuras dan pembersihan lumut/endapan tangki toren agar air keluarga tetap higienis.',
               icon: 'droplets',
               badge: 'Air Higienis',
-              image: SERVICE_ILLUSTRATIONS.cuciToren
+              media: SERVICE_MEDIA.cuciToren
             },
             {
               name: 'DLL (Layanan Air & Pendingin)',
               desc: 'Perbaikan pompa air, instalasi pipa, dan perawatan berkala rumah tangga lainnya.',
               icon: 'sparkles',
               badge: 'Lengkap',
-              image: SERVICE_ILLUSTRATIONS.pompaAir
+              media: SERVICE_MEDIA.cuciToren
             }
           ]
         },
@@ -559,7 +275,6 @@
           id: 'div-motor',
           title: 'Divisi Motor & Kendaraan Listrik',
           subtitle: 'Bengkel Perawatan Mesin Konvensional, Sepeda Listrik & Motor Listrik',
-          theme: 'amber',
           icon: 'zap',
           services: [
             {
@@ -567,42 +282,42 @@
               desc: 'Penggantian oli mesin & oli gardan berkualitas untuk menjaga performa mesin harian.',
               icon: 'droplet',
               badge: 'Cepat & Rapi',
-              image: SERVICE_ILLUSTRATIONS.gantiOli
+              media: SERVICE_MEDIA.servisMotor
             },
             {
               name: 'Tune Up',
               desc: 'Servis ringan menyeluruh, pembersihan karburator/injeksi, busi, dan setelan mesin.',
               icon: 'gauge',
               badge: 'Performa Prima',
-              image: SERVICE_ILLUSTRATIONS.tuneUp
+              media: SERVICE_MEDIA.servisMotor
             },
             {
               name: 'Service Motor',
               desc: 'Perbaikan rem, CVT, rantai, kelistrikan, hingga turun mesin motor matic & bebek.',
               icon: 'bike',
               badge: 'Bengkel Umum',
-              image: SERVICE_ILLUSTRATIONS.serviceMotor
+              media: SERVICE_MEDIA.servisMotor
             },
             {
               name: 'Service Sepeda Listrik',
               desc: 'Perbaikan baterai/aki, controller, dinamo hub, charger, dan kelistrikan sepeda listrik.',
               icon: 'battery-charging',
               badge: 'Spesialis E-Bike',
-              image: SERVICE_ILLUSTRATIONS.sepedaListrik
+              media: SERVICE_MEDIA.servisSepedaListrik
             },
             {
               name: 'Service Motor Listrik',
               desc: 'Diagnosa sistem kelistrikan tegangan tinggi, modul kontrol, dan kaki-kaki motor listrik.',
               icon: 'zap',
               badge: 'Motor Listrik EV',
-              image: SERVICE_ILLUSTRATIONS.motorListrik
+              media: SERVICE_MEDIA.servisSepedaListrik
             },
             {
               name: 'DLL (Sparepart & Aksesoris)',
               desc: 'Penggantian suku cadang, ban, kampas rem, aki, dan kebutuhan bengkel lainnya.',
               icon: 'settings',
               badge: 'Suku Cadang',
-              image: SERVICE_ILLUSTRATIONS.sparepartMotor
+              media: SERVICE_MEDIA.servisMotor
             }
           ]
         }
@@ -610,19 +325,22 @@
     };
 
     // =========================================================================
-    // 4. SERVICE WORKER DINAMIS (PWA 1 FILE)
+    // 4. SERVICE WORKER DINAMIS VIA BLOB (PWA 1 FILE)
     // =========================================================================
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'gj-service-supabase-pwa-v2';
-        self.addEventListener('install', (e) => {
+        const CACHE_NAME = 'gj-service-supabase-prod-v1';
+        self.addEventListener('install', (event) => {
           self.skipWaiting();
         });
-        self.addEventListener('activate', (e) => {
-          e.waitUntil(clients.claim());
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(clients.claim());
         });
-        self.addEventListener('fetch', (e) => {
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            fetch(event.request).catch(() => caches.match(event.request))
+          );
         });
       `;
       const swBlob = new Blob([swCode], { type: 'application/javascript' });
@@ -631,7 +349,7 @@
     }
 
     // =========================================================================
-    // 5. HELPER UTILITIES (SAFE DATE PARSER, RUPIAH, QRIS EMVCo DINAMIS & WA)
+    // 5. HELPER UTILITIES (TANGGAL, RUPIAH, QRIS EMVCo DINAMIS & WHATSAPP)
     // =========================================================================
     const todayStr = () => {
       const d = new Date();
@@ -678,6 +396,10 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     };
 
+    const getCustomerCode = (cust) => {
+      return cust?.customer_code || cust?.customerCode || cust?.id || 'GJ-MEMBER';
+    };
+
     const generateUniqueCustomerId = (categoryHint = 'UMUM') => {
       const year = new Date().getFullYear();
       const upper = String(categoryHint || '').toUpperCase();
@@ -686,7 +408,7 @@
       else if (upper.includes('MOTOR') || upper.includes('LISTRIK') || upper.includes('SEPEDA')) code = 'MTR';
       const rand = Math.floor(1000 + Math.random() * 9000);
       const candidate = `GJ-${code}-${year}-${rand}`;
-      if (state.customers.some(c => getCustomerCode(c) === candidate)) {
+      if (state.customers.some(c => getCustomerCode(c).toUpperCase() === candidate)) {
         return generateUniqueCustomerId(categoryHint);
       }
       return candidate;
@@ -698,11 +420,7 @@
       return `INV-GJ-${compact}-${rand}`;
     };
 
-    const getCustomerCode = (cust) => {
-      return cust?.customer_code || cust?.customerCode || cust?.id || 'GJ-MEMBER';
-    };
-
-    // Konversi Payload QRIS Statis menjadi QRIS Dinamis (Otomatis menyisipkan Nominal + CRC16-CCITT)
+    // Konversi Payload QRIS Statis (EMVCo) menjadi QRIS Dinamis dengan Nominal & CRC16
     const computeCRC16 = (str) => {
       let crc = 0xFFFF;
       for (let c = 0; c < str.length; c++) {
@@ -818,31 +536,31 @@
     const buildWhatsAppInvoiceUrl = (record) => {
       const phone = normalizePhone(record.customer_phone);
       const invNo = record.invoice_no || `INV-${String(record.id || '').toUpperCase()}`;
-      const payStatus = record.payment_status === 'LUNAS' ? '✅ LUNAS' : '⏳ BELUM LUNAS (Menunggu Pembayaran)';
+      const payStatus = record.payment_status === 'LUNAS' ? 'LUNAS' : 'BELUM LUNAS';
       const itemsLines = (record.items || [])
         .map((it, i) => `${i + 1}. ${it.name} — *${formatRupiah(it.price)}*`)
         .join('\n');
 
       const msg =
         `*STRUK / FAKTUR DIGITAL — GJ SERVICE*\n` +
-        `📍 _${SHOP_PROFILE.address}_\n` +
-        `📞 WA: 0812 1474 9194 (Ai Teti) / 0888 0985 7487 (Wawan)\n` +
+        `${SHOP_PROFILE.address}\n` +
+        `WA: 0812 1474 9194 (Ai Teti) / 0888 0985 7487 (Wawan)\n` +
         `----------------------------------------\n` +
-        `🧾 *No. Faktur:* ${invNo}\n` +
-        `📅 *Tanggal:* ${formatDateID(record.service_date)}\n` +
-        `👤 *Pelanggan:* ${record.customer_name}\n` +
-        `🔧 *Unit / Kendaraan:* ${record.unit_name} (${record.category})\n` +
+        `*No. Faktur:* ${invNo}\n` +
+        `*Tanggal:* ${formatDateID(record.service_date)}\n` +
+        `*Pelanggan:* ${record.customer_name}\n` +
+        `*Unit / Kendaraan:* ${record.unit_name} (${record.category})\n` +
         `----------------------------------------\n` +
         `*RINCIAN JASA & SPAREPART:*\n` +
         `${itemsLines}\n` +
         `----------------------------------------\n` +
-        `💰 *TOTAL BIAYA: ${formatRupiah(record.total_cost)}*\n` +
-        `💳 *Metode Bayar:* ${record.payment_method || 'Tunai'}\n` +
-        `📌 *Status:* ${payStatus}\n` +
+        `*TOTAL BIAYA: ${formatRupiah(record.total_cost)}*\n` +
+        `*Metode Bayar:* ${record.payment_method || 'Tunai'}\n` +
+        `*Status:* ${payStatus}\n` +
         `----------------------------------------\n` +
-        `🗓️ *Jadwal Service Berikutnya:* ${formatDateID(record.next_service_date)}\n` +
-        (record.notes ? `📝 *Catatan:* ${record.notes}\n` : '') +
-        `\nTerima kasih telah mempercayakan perawatan unit Anda kepada *GJ SERVICE*! 🙏`;
+        `*Jadwal Service Berikutnya:* ${formatDateID(record.next_service_date)}\n` +
+        (record.notes ? `*Catatan:* ${record.notes}\n` : '') +
+        `\nTerima kasih telah mempercayakan perawatan unit Anda kepada *GJ SERVICE*.`;
 
       return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
     };
@@ -854,11 +572,11 @@
       const msg =
         `Halo Kak *${customer.name}*,\n` +
         `Berikut adalah *Kartu Member Digital GJ SERVICE* Anda:\n\n` +
-        `🆔 *ID Pelanggan:* ${code}\n` +
-        `🔑 *PIN Akses:* ${customer.pin}\n` +
-        `🔧 *Unit Terdaftar:* ${units}\n` +
-        `📍 *Bengkel:* ${SHOP_PROFILE.address}\n\n` +
-        `Gunakan ID Pelanggan & PIN di atas pada website *GJ SERVICE* untuk cek riwayat service & jadwal perawatan berikutnya. Terima kasih!`;
+        `*ID Pelanggan:* ${code}\n` +
+        `*PIN Akses:* ${customer.pin}\n` +
+        `*Unit Terdaftar:* ${units}\n` +
+        `*Bengkel:* ${SHOP_PROFILE.address}\n\n` +
+        `Gunakan ID Pelanggan & PIN di atas pada website *GJ SERVICE* untuk cek riwayat service & jadwal perawatan berikutnya. Terima kasih.`;
       return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
     };
 
@@ -878,195 +596,11 @@
     };
 
     // =========================================================================
-    // 6. STATE MANAGEMENT & DATA PREVIEW (MAKSIMAL 2 DATA DUMMY SAAT IS_PREVIEW)
+    // 6. STATE MURNI SUPABASE (TANPA DUMMY DATA / TANPA BANNER PREVIEW)
     // =========================================================================
-    const previewMemory = IS_PREVIEW ? {
-      qrisSettings: {
-        id: 'qris_config',
-        merchant_name: 'GJ SERVICE MAJALAYA KARAWANG',
-        nmid: 'ID1025384920192',
-        qris_payload: '00020101021126610014COM.GO-JEK.WWW01189360091438492019200210G8492019200303UMI51440014ID.CO.QRIS.WWW0215ID10253849201920303UMI5204553353033605802ID5910GJ SERVICE6008KARAWANG6105413716304A1B2',
-        qris_image_base64: ''
-      },
-      customers: [
-        {
-          id: 'cust-01',
-          customer_code: 'GJ-AC-2026-8492',
-          name: 'Budi Santoso',
-          phone: '6281234567890',
-          pin: '1234',
-          address: 'Perum Bumi Majalaya Indah Blok B2, Karawang',
-          units: [
-            { category: 'AC & Toren', unitName: 'AC Ruang Tamu', brand: 'Daikin Inverter 1 PK' },
-            { category: 'AC & Toren', unitName: 'Toren Air Atas', brand: 'Penguin 1000L' }
-          ],
-          created_at: '2026-01-10'
-        },
-        {
-          id: 'cust-02',
-          customer_code: 'GJ-MTR-2026-3105',
-          name: 'Siti Aminah',
-          phone: '6285798765432',
-          pin: '5678',
-          address: 'Jl. Kertasari No. 45, Bengle Majalaya Karawang',
-          units: [
-            { category: 'Motor & Listrik', unitName: 'Honda Vario 150 (T 4821 KL)', brand: 'Honda 2021' },
-            { category: 'Motor & Listrik', unitName: 'Sepeda Listrik Uwinfly D8S', brand: 'Uwinfly 48V' }
-          ],
-          created_at: '2026-02-05'
-        }
-      ],
-      service_records: [
-        {
-          id: 'srv-101',
-          invoice_no: 'INV-GJ-20260918-4821',
-          customer_id: 'cust-01',
-          customer_name: 'Budi Santoso',
-          customer_phone: '6281234567890',
-          category: 'AC & Toren',
-          unit_name: 'AC Ruang Tamu (Daikin 1 PK)',
-          service_date: addDaysStr(todayStr(), -88),
-          items: [
-            { name: 'Cuci AC 1 PK & Cek Tekanan', price: 85000 },
-            { name: 'Freon R32 Kaleng / Tabung Kecil (1x)', price: 150000 }
-          ],
-          total_cost: 235000,
-          payment_method: 'QRIS',
-          payment_status: 'LUNAS',
-          reminder_interval_days: 90,
-          next_service_date: addDaysStr(todayStr(), 2),
-          wa_notified: false,
-          notes: 'Tekanan freon kembali normal 140 psi, saluran pembuangan bersih.'
-        },
-        {
-          id: 'srv-102',
-          invoice_no: 'INV-GJ-20261016-7194',
-          customer_id: 'cust-02',
-          customer_name: 'Siti Aminah',
-          customer_phone: '6285798765432',
-          category: 'Motor & Listrik',
-          unit_name: 'Sepeda Listrik Uwinfly D8S',
-          service_date: addDaysStr(todayStr(), -60),
-          items: [
-            { name: 'Service Sepeda Listrik & Cek Aki 48V', price: 75000 },
-            { name: 'Ganti Kampas Rem & Setel Rantai', price: 65000 }
-          ],
-          total_cost: 140000,
-          payment_method: 'QRIS',
-          payment_status: 'BELUM_LUNAS',
-          reminder_interval_days: 60,
-          next_service_date: todayStr(),
-          wa_notified: false,
-          notes: 'Tegangan 4 sel aki stabil, controller aman.'
-        }
-      ],
-      service_templates: [
-        {
-          id: 'tpl-ac',
-          category_name: 'AC & Toren',
-          default_interval_days: 90,
-          wa_message_template: 'Halo Kak {nama}, salam hangat dari *GJ SERVICE* (Majalaya Karawang)! ❄️ Mengingatkan jadwal perawatan rutin untuk unit *{unit}* jatuh pada tanggal *{tanggal_berikutnya}* (layanan terakhir: {jasa_terakhir}). Apakah berkenan kami jadwalkan kunjungan teknisi?'
-        },
-        {
-          id: 'tpl-motor',
-          category_name: 'Motor & Listrik',
-          default_interval_days: 60,
-          wa_message_template: 'Halo Kak {nama}, salam dari *GJ SERVICE*! 🏍️⚡ Waktunya perawatan berkala / ganti oli / cek kelistrikan untuk *{unit}* pada *{tanggal_berikutnya}* (catatan terakhir: {jasa_terakhir}). Yuk booking jadwal service agar kendaraan tetap prima!'
-        }
-      ],
-      spareparts: [
-        {
-          id: 'sp-01',
-          code: 'SP-AC-001',
-          name: 'Freon R32 Kaleng / Tabung Kecil',
-          category: 'AC & Toren',
-          unit: 'Tabung',
-          buy_price: 95000,
-          sell_price: 150000,
-          stock: 8,
-          min_stock: 3
-        },
-        {
-          id: 'sp-02',
-          code: 'SP-MTR-001',
-          name: 'Oli Mesin Matic 10W-30 0.8L',
-          category: 'Motor & Listrik',
-          unit: 'Botol',
-          buy_price: 42000,
-          sell_price: 60000,
-          stock: 14,
-          min_stock: 5
-        }
-      ],
-      sparepart_logs: [
-        {
-          id: 'spl-01',
-          sparepart_id: 'sp-01',
-          sparepart_code: 'SP-AC-001',
-          sparepart_name: 'Freon R32 Kaleng / Tabung Kecil',
-          type: 'IN',
-          qty: 10,
-          unit_price: 95000,
-          total_amount: 950000,
-          date: addDaysStr(todayStr(), -15),
-          reference: 'Restock Supplier Karawang',
-          notes: 'Stok awal bulan'
-        },
-        {
-          id: 'spl-02',
-          sparepart_id: 'sp-01',
-          sparepart_code: 'SP-AC-001',
-          sparepart_name: 'Freon R32 Kaleng / Tabung Kecil',
-          type: 'OUT',
-          qty: 2,
-          unit_price: 150000,
-          total_amount: 300000,
-          date: addDaysStr(todayStr(), -5),
-          reference: 'Pemakaian Service AC',
-          notes: 'Tambah freon pelanggan'
-        }
-      ],
-      finance_transactions: [
-        {
-          id: 'fin-01',
-          date: addDaysStr(todayStr(), -15),
-          type: 'EXPENSE',
-          category: 'Pembelian Sparepart',
-          description: 'Kulakan Freon R32 (10 Tabung)',
-          amount: 950000,
-          payment_method: 'Transfer',
-          ref_id: 'spl-01'
-        },
-        {
-          id: 'fin-02',
-          date: addDaysStr(todayStr(), -2),
-          type: 'INCOME',
-          category: 'Pendapatan Service',
-          description: 'Service AC & Tambah Freon - Budi Santoso',
-          amount: 235000,
-          payment_method: 'QRIS',
-          ref_id: 'srv-101'
-        }
-      ]
-    } : {
-      qrisSettings: {
-        id: 'qris_config',
-        merchant_name: 'GJ SERVICE',
-        nmid: '',
-        qris_payload: '',
-        qris_image_base64: ''
-      },
-      customers: [],
-      service_records: [],
-      service_templates: [],
-      spareparts: [],
-      sparepart_logs: [],
-      finance_transactions: []
-    };
-
     const state = {
       currentUser: null,
-      authLoading: !IS_PREVIEW,
+      authLoading: true,
       sidebarCollapsed: false,
       activeTab: 'dashboard',
       searchQuery: '',
@@ -1076,13 +610,19 @@
       financeFilterMonth: todayStr().slice(0, 7),
       selectedCustomerId: null,
       activeScanner: null,
-      qrisSettings: { ...previewMemory.qrisSettings },
-      customers: [...previewMemory.customers],
-      records: [...previewMemory.service_records],
-      templates: [...previewMemory.service_templates],
-      spareparts: [...previewMemory.spareparts],
-      sparepartLogs: [...previewMemory.sparepart_logs],
-      financeTransactions: [...previewMemory.finance_transactions],
+      qrisSettings: {
+        id: 'qris_config',
+        merchant_name: 'GJ SERVICE',
+        nmid: '',
+        qris_payload: '',
+        qris_image_base64: ''
+      },
+      customers: [],
+      records: [],
+      templates: [],
+      spareparts: [],
+      sparepartLogs: [],
+      financeTransactions: [],
       realtimeChannels: [],
       newServiceForm: {
         customerId: '',
@@ -1113,7 +653,7 @@
     };
 
     const fetchAllAdminData = async () => {
-      if (IS_PREVIEW || !supabase) return;
+      if (!supabase) return;
       try {
         const [
           resCust,
@@ -1139,21 +679,23 @@
         if (!resSp.error && resSp.data) state.spareparts = resSp.data;
         if (!resSpLogs.error && resSpLogs.data) state.sparepartLogs = resSpLogs.data;
         if (!resFin.error && resFin.data) state.financeTransactions = resFin.data;
-        if (!resQris.error && resQris.data) state.qrisSettings = { ...state.qrisSettings, ...resQris.data };
+        if (!resQris.error && resQris.data) {
+          state.qrisSettings = { ...state.qrisSettings, ...resQris.data };
+        }
 
         renderApp();
       } catch (err) {
-        showToast('Gagal sinkronisasi data Supabase: ' + err.message, 'error');
+        showToast('Gagal memuat data dari Supabase: ' + err.message, 'error');
       }
     };
 
     const initAdminSupabaseSync = async () => {
-      if (IS_PREVIEW || !supabase) return;
+      if (!supabase) return;
       await clearSupabaseChannels();
       await fetchAllAdminData();
 
       const channel = supabase
-        .channel('gj-admin-realtime')
+        .channel('gj-admin-realtime-prod')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, () => fetchAllAdminData())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'service_records' }, () => fetchAllAdminData())
         .on('postgres_changes', { event: '*', schema: 'public', table: 'service_templates' }, () => fetchAllAdminData())
@@ -1167,7 +709,7 @@
     };
 
     const fetchCustomerPortalData = async (customerId) => {
-      if (IS_PREVIEW || !supabase) return;
+      if (!supabase) return;
       try {
         const [resRec, resQris] = await Promise.all([
           supabase.from('service_records').select('*').eq('customer_id', customerId).order('service_date', { ascending: false }),
@@ -1182,7 +724,7 @@
     };
 
     const initCustomerSupabaseSync = async (customerId) => {
-      if (IS_PREVIEW || !supabase) return;
+      if (!supabase) return;
       await clearSupabaseChannels();
       await fetchCustomerPortalData(customerId);
 
@@ -1195,20 +737,16 @@
       state.realtimeChannels.push(channel);
     };
 
-    // Simpan Pengaturan QRIS Merchant
+    // Simpan Pengaturan QRIS Merchant ke Supabase
     const saveQrisSettings = async (payload) => {
-      state.qrisSettings = { ...state.qrisSettings, ...payload, id: 'qris_config' };
-      if (IS_PREVIEW) {
-        showToast('Pengaturan QRIS berhasil disimpan (Mode Preview)');
-        renderApp();
-        return;
-      }
-      if (!supabase) return showToast('Koneksi Supabase belum dikonfigurasi.', 'error');
+      if (!supabase) return showToast('Koneksi Supabase belum aktif.', 'error');
+      const nextSettings = { ...state.qrisSettings, ...payload, id: 'qris_config' };
       try {
         const { error } = await supabase
           .from('shop_settings')
-          .upsert(state.qrisSettings, { onConflict: 'id' });
+          .upsert(nextSettings, { onConflict: 'id' });
         if (error) throw error;
+        state.qrisSettings = nextSettings;
         showToast('Pengaturan QRIS tersimpan ke Supabase!');
         renderApp();
       } catch (err) {
@@ -1218,36 +756,14 @@
 
     // CRUD: Pelanggan
     const saveCustomer = async (payload, editId = null) => {
+      if (!supabase) {
+        showToast('Koneksi Supabase belum tersedia.', 'error');
+        return null;
+      }
       const normalizedCode = String(payload.customer_code || '').trim().toUpperCase();
       const duplicate = state.customers.find(c => getCustomerCode(c).toUpperCase() === normalizedCode && c.id !== editId);
       if (duplicate) {
         showToast(`ID Pelanggan "${normalizedCode}" sudah digunakan oleh ${duplicate.name}.`, 'error');
-        return null;
-      }
-
-      if (IS_PREVIEW) {
-        if (editId) {
-          const idx = state.customers.findIndex(c => c.id === editId);
-          if (idx > -1) state.customers[idx] = { ...state.customers[idx], ...payload, customer_code: normalizedCode };
-          showToast('Data pelanggan diperbarui (Mode Preview)');
-          renderApp();
-          return state.customers[idx];
-        } else {
-          const newCust = {
-            id: 'cust-' + Date.now(),
-            ...payload,
-            customer_code: normalizedCode || generateUniqueCustomerId(payload.units?.[0]?.category),
-            created_at: todayStr()
-          };
-          state.customers.unshift(newCust);
-          showToast(`Pelanggan baru (${newCust.customer_code}) ditambahkan`);
-          renderApp();
-          return newCust;
-        }
-      }
-
-      if (!supabase) {
-        showToast('Supabase belum terhubung. Cek SUPABASE_URL & SUPABASE_ANON_KEY.', 'error');
         return null;
       }
 
@@ -1280,19 +796,12 @@
           return data;
         }
       } catch (err) {
-        showToast('Error menyimpan pelanggan: ' + err.message, 'error');
+        showToast('Gagal menyimpan pelanggan: ' + err.message, 'error');
         return null;
       }
     };
 
     const removeCustomer = async (customerId) => {
-      if (IS_PREVIEW) {
-        state.customers = state.customers.filter(c => c.id !== customerId);
-        if (state.selectedCustomerId === customerId) state.selectedCustomerId = null;
-        showToast('Pelanggan dihapus (Mode Preview)');
-        renderApp();
-        return;
-      }
       if (!supabase) return;
       try {
         const { error } = await supabase.from('customers').delete().eq('id', customerId);
@@ -1305,72 +814,12 @@
       }
     };
 
-    // CRUD: Riwayat Service & Terbit Faktur
+    // CRUD: Riwayat Service, Potong Stok Sparepart Otomatis & Buku Kas
     const saveServiceRecord = async (recordPayload) => {
-      const deductSparepartsAndRecordFinance = async (savedRecordId) => {
-        for (const it of (recordPayload.items || [])) {
-          if (it.sparepartId) {
-            const sp = state.spareparts.find(s => s.id === it.sparepartId);
-            const qtyUsed = Math.max(1, Number(it.qty) || 1);
-            if (sp) {
-              const newStock = Math.max(0, (Number(sp.stock) || 0) - qtyUsed);
-              const logPayload = {
-                sparepart_id: sp.id,
-                sparepart_code: sp.code || '-',
-                sparepart_name: sp.name,
-                type: 'OUT',
-                qty: qtyUsed,
-                unit_price: Number(it.price) || Number(sp.sell_price) || 0,
-                total_amount: (Number(it.price) || Number(sp.sell_price) || 0) * qtyUsed,
-                date: recordPayload.service_date || todayStr(),
-                reference: `Faktur ${recordPayload.invoice_no}: ${recordPayload.customer_name}`,
-                notes: `Terpakai pada unit ${recordPayload.unit_name}`
-              };
-
-              if (IS_PREVIEW) {
-                sp.stock = newStock;
-                state.sparepartLogs.unshift({ id: 'spl-' + Date.now() + Math.random(), ...logPayload });
-              } else if (supabase) {
-                await supabase.from('spareparts').update({ stock: newStock }).eq('id', sp.id);
-                await supabase.from('sparepart_logs').insert([logPayload]);
-              }
-            }
-          }
-        }
-
-        if (recordPayload.payment_status === 'LUNAS' && (Number(recordPayload.total_cost) || 0) > 0) {
-          const finPayload = {
-            date: recordPayload.service_date || todayStr(),
-            type: 'INCOME',
-            category: `Service ${recordPayload.category}`,
-            description: `[${recordPayload.invoice_no}] ${recordPayload.customer_name} - ${recordPayload.unit_name}`,
-            amount: Number(recordPayload.total_cost) || 0,
-            payment_method: recordPayload.payment_method || 'Tunai',
-            ref_id: String(savedRecordId)
-          };
-          if (IS_PREVIEW) {
-            state.financeTransactions.unshift({ id: 'fin-' + Date.now(), ...finPayload });
-          } else if (supabase) {
-            await supabase.from('finance_transactions').insert([finPayload]);
-          }
-        }
-      };
-
-      if (IS_PREVIEW) {
-        const newRec = { id: 'srv-' + Date.now(), ...recordPayload };
-        state.records.unshift(newRec);
-        await deductSparepartsAndRecordFinance(newRec.id);
-        state.newServiceForm.lastSavedRecord = newRec;
-        showToast(`Faktur ${newRec.invoice_no} berhasil diterbitkan!`);
-        renderApp();
-        return newRec;
-      }
-
       if (!supabase) {
-        showToast('Koneksi Supabase belum diatur.', 'error');
+        showToast('Koneksi Supabase belum tersedia.', 'error');
         return null;
       }
-
       try {
         const { data, error } = await supabase
           .from('service_records')
@@ -1378,7 +827,43 @@
           .select()
           .single();
         if (error) throw error;
-        await deductSparepartsAndRecordFinance(data.id);
+
+        for (const it of (recordPayload.items || [])) {
+          if (it.sparepartId) {
+            const sp = state.spareparts.find(s => s.id === it.sparepartId);
+            const qtyUsed = Math.max(1, Number(it.qty) || 1);
+            if (sp) {
+              const newStock = Math.max(0, (Number(sp.stock) || 0) - qtyUsed);
+              const unitPrice = Number(it.price) / qtyUsed || Number(sp.sell_price) || 0;
+              await supabase.from('spareparts').update({ stock: newStock }).eq('id', sp.id);
+              await supabase.from('sparepart_logs').insert([{
+                sparepart_id: sp.id,
+                sparepart_code: sp.code || '-',
+                sparepart_name: sp.name,
+                type: 'OUT',
+                qty: qtyUsed,
+                unit_price: unitPrice,
+                total_amount: unitPrice * qtyUsed,
+                date: recordPayload.service_date || todayStr(),
+                reference: `Faktur ${recordPayload.invoice_no}: ${recordPayload.customer_name}`,
+                notes: `Terpakai pada unit ${recordPayload.unit_name}`
+              }]);
+            }
+          }
+        }
+
+        if (recordPayload.payment_status === 'LUNAS' && (Number(recordPayload.total_cost) || 0) > 0) {
+          await supabase.from('finance_transactions').insert([{
+            date: recordPayload.service_date || todayStr(),
+            type: 'INCOME',
+            category: `Service ${recordPayload.category}`,
+            description: `[${recordPayload.invoice_no}] ${recordPayload.customer_name} - ${recordPayload.unit_name}`,
+            amount: Number(recordPayload.total_cost) || 0,
+            payment_method: recordPayload.payment_method || 'Tunai',
+            ref_id: String(data.id)
+          }]);
+        }
+
         state.newServiceForm.lastSavedRecord = data;
         await fetchAllAdminData();
         showToast(`Faktur ${data.invoice_no} tersimpan ke Supabase!`);
@@ -1390,35 +875,22 @@
     };
 
     const markInvoicePaid = async (recordId) => {
+      if (!supabase) return;
       const rec = state.records.find(r => r.id === recordId);
       if (!rec || rec.payment_status === 'LUNAS') return;
-
-      const finPayload = {
-        date: todayStr(),
-        type: 'INCOME',
-        category: `Service ${rec.category}`,
-        description: `[${rec.invoice_no || rec.id}] Pelunasan ${rec.customer_name} - ${rec.unit_name}`,
-        amount: Number(rec.total_cost) || 0,
-        payment_method: rec.payment_method || 'QRIS',
-        ref_id: String(rec.id)
-      };
-
-      if (IS_PREVIEW) {
-        rec.payment_status = 'LUNAS';
-        if ((Number(rec.total_cost) || 0) > 0) {
-          state.financeTransactions.unshift({ id: 'fin-' + Date.now(), ...finPayload });
-        }
-        showToast(`Faktur ${rec.invoice_no || ''} ditandai LUNAS & masuk ke Buku Kas!`);
-        renderApp();
-        return;
-      }
-
-      if (!supabase) return;
       try {
         const { error } = await supabase.from('service_records').update({ payment_status: 'LUNAS' }).eq('id', recordId);
         if (error) throw error;
         if ((Number(rec.total_cost) || 0) > 0) {
-          await supabase.from('finance_transactions').insert([finPayload]);
+          await supabase.from('finance_transactions').insert([{
+            date: todayStr(),
+            type: 'INCOME',
+            category: `Service ${rec.category}`,
+            description: `[${rec.invoice_no || rec.id}] Pelunasan ${rec.customer_name} - ${rec.unit_name}`,
+            amount: Number(rec.total_cost) || 0,
+            payment_method: rec.payment_method || 'QRIS',
+            ref_id: String(rec.id)
+          }]);
         }
         await fetchAllAdminData();
         showToast('Pembayaran dikonfirmasi LUNAS & tercatat di keuangan!');
@@ -1428,12 +900,6 @@
     };
 
     const toggleWaNotified = async (recordId, currentStatus) => {
-      if (IS_PREVIEW) {
-        const rec = state.records.find(r => r.id === recordId);
-        if (rec) rec.wa_notified = !currentStatus;
-        renderApp();
-        return;
-      }
       if (!supabase) return;
       try {
         const { error } = await supabase.from('service_records').update({ wa_notified: !currentStatus }).eq('id', recordId);
@@ -1446,18 +912,6 @@
 
     // CRUD: Template Kategori
     const saveTemplate = async (payload, editId = null) => {
-      if (IS_PREVIEW) {
-        if (editId) {
-          const idx = state.templates.findIndex(t => t.id === editId);
-          if (idx > -1) state.templates[idx] = { ...state.templates[idx], ...payload };
-        } else {
-          state.templates.push({ id: 'tpl-' + Date.now(), ...payload });
-        }
-        showToast('Template kategori disimpan (Mode Preview)');
-        renderApp();
-        return;
-      }
-
       if (!supabase) return;
       try {
         if (editId) {
@@ -1475,12 +929,6 @@
     };
 
     const removeTemplate = async (tplId) => {
-      if (IS_PREVIEW) {
-        state.templates = state.templates.filter(t => t.id !== tplId);
-        showToast('Kategori dihapus (Mode Preview)');
-        renderApp();
-        return;
-      }
       if (!supabase) return;
       try {
         const { error } = await supabase.from('service_templates').delete().eq('id', tplId);
@@ -1494,35 +942,6 @@
 
     // CRUD: Master Sparepart & Mutasi IN-OUT
     const saveSparepart = async (payload, editId = null) => {
-      if (IS_PREVIEW) {
-        if (editId) {
-          const idx = state.spareparts.findIndex(s => s.id === editId);
-          if (idx > -1) state.spareparts[idx] = { ...state.spareparts[idx], ...payload };
-          showToast('Data sparepart diperbarui (Mode Preview)');
-        } else {
-          const newId = 'sp-' + Date.now();
-          state.spareparts.unshift({ id: newId, ...payload });
-          if ((Number(payload.stock) || 0) > 0) {
-            state.sparepartLogs.unshift({
-              id: 'spl-' + Date.now(),
-              sparepart_id: newId,
-              sparepart_code: payload.code,
-              sparepart_name: payload.name,
-              type: 'IN',
-              qty: Number(payload.stock),
-              unit_price: Number(payload.buy_price) || 0,
-              total_amount: (Number(payload.stock) || 0) * (Number(payload.buy_price) || 0),
-              date: todayStr(),
-              reference: 'Stok Awal Master',
-              notes: 'Input item sparepart baru'
-            });
-          }
-          showToast('Sparepart baru ditambahkan (Mode Preview)');
-        }
-        renderApp();
-        return;
-      }
-
       if (!supabase) return;
       try {
         if (editId) {
@@ -1546,7 +965,7 @@
               notes: 'Input item sparepart baru'
             }]);
           }
-          showToast('Sparepart baru disimpan ke database');
+          showToast('Sparepart baru disimpan ke Supabase');
         }
         await fetchAllAdminData();
       } catch (err) {
@@ -1555,12 +974,6 @@
     };
 
     const removeSparepart = async (spId) => {
-      if (IS_PREVIEW) {
-        state.spareparts = state.spareparts.filter(s => s.id !== spId);
-        showToast('Item sparepart dihapus (Mode Preview)');
-        renderApp();
-        return;
-      }
       if (!supabase) return;
       try {
         const { error } = await supabase.from('spareparts').delete().eq('id', spId);
@@ -1573,6 +986,7 @@
     };
 
     const recordSparepartMovement = async ({ sparepartId, type, qty, unitPrice, date, reference, notes, autoRecordExpense }) => {
+      if (!supabase) return;
       const sp = state.spareparts.find(s => s.id === sparepartId);
       if (!sp) {
         showToast('Item sparepart tidak ditemukan.', 'error');
@@ -1600,28 +1014,6 @@
         notes: notes || ''
       };
 
-      if (IS_PREVIEW) {
-        sp.stock = newStock;
-        const logId = 'spl-' + Date.now();
-        state.sparepartLogs.unshift({ id: logId, ...logPayload });
-        if (type === 'IN' && autoRecordExpense && totalAmount > 0) {
-          state.financeTransactions.unshift({
-            id: 'fin-' + Date.now(),
-            date: logPayload.date,
-            type: 'EXPENSE',
-            category: 'Pembelian Sparepart',
-            description: `Restock ${sp.name} (${numQty} ${sp.unit}) - ${logPayload.reference}`,
-            amount: totalAmount,
-            payment_method: 'Tunai',
-            ref_id: logId
-          });
-        }
-        showToast(`Mutasi Stok ${type === 'IN' ? 'MASUK (IN)' : 'KELUAR (OUT)'} berhasil dicatat!`);
-        renderApp();
-        return;
-      }
-
-      if (!supabase) return;
       try {
         const { error: upErr } = await supabase.from('spareparts').update({ stock: newStock }).eq('id', sp.id);
         if (upErr) throw upErr;
@@ -1648,34 +1040,18 @@
 
     // CRUD: Keuangan
     const saveFinanceTransaction = async (payload) => {
-      if (IS_PREVIEW) {
-        state.financeTransactions.unshift({
-          id: 'fin-' + Date.now(),
-          ...payload
-        });
-        showToast('Catatan keuangan berhasil disimpan (Mode Preview)');
-        renderApp();
-        return;
-      }
-
       if (!supabase) return;
       try {
         const { error } = await supabase.from('finance_transactions').insert([payload]);
         if (error) throw error;
         await fetchAllAdminData();
-        showToast('Catatan keuangan berhasil disimpan');
+        showToast('Catatan keuangan berhasil disimpan ke Supabase');
       } catch (err) {
         showToast('Gagal menyimpan catatan keuangan: ' + err.message, 'error');
       }
     };
 
     const removeFinanceTransaction = async (finId) => {
-      if (IS_PREVIEW) {
-        state.financeTransactions = state.financeTransactions.filter(f => f.id !== finId);
-        showToast('Catatan keuangan dihapus (Mode Preview)');
-        renderApp();
-        return;
-      }
       if (!supabase) return;
       try {
         const { error } = await supabase.from('finance_transactions').delete().eq('id', finId);
@@ -1688,9 +1064,9 @@
     };
 
     // =========================================================================
-    // 8. SUPABASE AUTHENTICATION & HYBRID PORTAL PELANGGAN
+    // 8. SUPABASE AUTHENTICATION (ADMIN) & PORTAL PELANGGAN (ID/WA + PIN)
     // =========================================================================
-    if (!IS_PREVIEW && supabase) {
+    if (supabase) {
       supabase.auth.getSession().then(({ data: { session } }) => {
         state.authLoading = false;
         if (session?.user) {
@@ -1701,6 +1077,9 @@
           };
           initAdminSupabaseSync();
         }
+        renderApp();
+      }).catch(() => {
+        state.authLoading = false;
         renderApp();
       });
 
@@ -1716,64 +1095,37 @@
         } else if (state.currentUser?.role === 'admin') {
           state.currentUser = null;
           clearSupabaseChannels();
+          renderApp();
         }
-        renderApp();
       });
+    } else {
+      state.authLoading = false;
     }
 
     const handleAdminLogin = async (email, password) => {
-      if (IS_PREVIEW) {
-        if (email === 'admin@gjservice.com' && password === 'admin123') {
-          state.currentUser = { role: 'admin', email: 'admin@gjservice.com', name: 'Admin GJ Service' };
-          await closeModal();
-          showToast('Berhasil masuk sebagai Admin (Mode Preview)');
-          renderApp();
-        } else {
-          showToast('Email atau Password demo salah. Gunakan tombol Quick Login Admin di bawah.', 'error');
-        }
-        return;
-      }
-
       if (!supabase) {
-        showToast('Supabase URL & Anon Key belum diisi di kode konfigurasi.', 'error');
+        showToast('Koneksi Supabase belum dikonfigurasi.', 'error');
         return;
       }
-
       try {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         await closeModal();
-        showToast('Login Admin Supabase berhasil!');
+        showToast('Login Admin berhasil!');
       } catch (err) {
         showToast('Login gagal: ' + err.message, 'error');
       }
     };
 
     const handleCustomerLogin = async (identifierInput, pinInput) => {
+      if (!supabase) {
+        showToast('Koneksi Supabase belum dikonfigurasi.', 'error');
+        return;
+      }
       const rawInput = String(identifierInput || '').trim();
       const upperInput = rawInput.toUpperCase();
       const normPhone = normalizePhone(rawInput);
       const pinClean = String(pinInput || '').trim();
-
-      if (IS_PREVIEW) {
-        const found = state.customers.find(
-          c => (getCustomerCode(c).toUpperCase() === upperInput || normalizePhone(c.phone) === normPhone) && String(c.pin) === pinClean
-        );
-        if (found) {
-          state.currentUser = { role: 'customer', customer: found };
-          await closeModal();
-          showToast(`Selamat datang kembali, ${found.name}!`);
-          renderApp();
-        } else {
-          showToast('ID Pelanggan / Nomor WA atau PIN tidak cocok.', 'error');
-        }
-        return;
-      }
-
-      if (!supabase) {
-        showToast('Supabase belum terhubung.', 'error');
-        return;
-      }
 
       try {
         const { data: allCustomers, error } = await supabase.from('customers').select('*');
@@ -1789,7 +1141,7 @@
           showToast(`Selamat datang, ${found.name}!`);
           renderApp();
         } else {
-          showToast('Data pelanggan tidak ditemukan atau PIN salah.', 'error');
+          showToast('ID Pelanggan / Nomor WA atau PIN tidak cocok.', 'error');
         }
       } catch (err) {
         showToast('Gagal verifikasi pelanggan: ' + err.message, 'error');
@@ -1799,37 +1151,26 @@
     const handleLogout = async () => {
       await stopActiveScanner();
       await clearSupabaseChannels();
-      if (!IS_PREVIEW && supabase && state.currentUser?.role === 'admin') {
-        await supabase.auth.signOut();
+      if (supabase && state.currentUser?.role === 'admin') {
+        try {
+          await supabase.auth.signOut();
+        } catch (e) {}
       }
       state.currentUser = null;
       state.selectedCustomerId = null;
-      if (IS_PREVIEW) {
-        state.customers = [...previewMemory.customers];
-        state.records = [...previewMemory.service_records];
-      } else {
-        state.customers = [];
-        state.records = [];
-      }
-      showToast('Anda telah keluar dan kembali ke Beranda GJ SERVICE', 'info');
+      state.customers = [];
+      state.records = [];
+      state.templates = [];
+      state.spareparts = [];
+      state.sparepartLogs = [];
+      state.financeTransactions = [];
+      showToast('Anda telah keluar dari sesi', 'info');
       renderApp();
     };
 
     // =========================================================================
-    // 9. UI COMPONENTS & VIEWS (DENGAN ILUSTRASI VEKTOR SVG KUSTOM YANG AKURAT)
+    // 9. UI COMPONENTS & VIEWS
     // =========================================================================
-    const renderPreviewBanner = () => {
-      if (!IS_PREVIEW) return '';
-      return `
-        <div class="bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 text-center flex flex-wrap items-center justify-center gap-2 shadow-sm relative z-50">
-          <span class="inline-flex items-center gap-1 bg-slate-900 text-amber-300 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider">
-            Mode Preview Aktif
-          </span>
-          <span>Database sementara (In-Memory). Ubah <code class="bg-amber-300/80 px-1.5 py-0.5 rounded">IS_PREVIEW = false</code> untuk koneksi produksi Supabase.</span>
-        </div>
-      `;
-    };
-
     const getCategoryBadge = (category) => {
       const lower = (category || '').toLowerCase();
       if (lower.includes('ac') || lower.includes('toren')) {
@@ -1861,8 +1202,6 @@
       const motorDiv = SHOP_PROFILE.divisions[1];
 
       return `
-        ${renderPreviewBanner()}
-
         <!-- STICKY TOP NAVBAR -->
         <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
           <div class="bg-navy-800 text-white text-[11px] py-1.5 px-4 hidden sm:block">
@@ -1874,11 +1213,11 @@
                 </span>
               </div>
               <div class="flex items-center gap-4 font-semibold">
-                <a href="https://wa.me/6281214749194" target="_blank" class="hover:text-amber-300 transition flex items-center gap-1">
+                <a href="https://wa.me/6281214749194" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition flex items-center gap-1">
                   <i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i> Ai Teti: 0812 1474 9194
                 </a>
                 <span class="text-white/30">|</span>
-                <a href="https://wa.me/6288809857487" target="_blank" class="hover:text-amber-300 transition flex items-center gap-1">
+                <a href="https://wa.me/6288809857487" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition flex items-center gap-1">
                   <i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i> Wawan: 0888 0985 7487
                 </a>
               </div>
@@ -1921,7 +1260,7 @@
           </div>
         </header>
 
-        <!-- HERO SECTION DENGAN ILUSTRASI SVG AKURAT -->
+        <!-- HERO SECTION -->
         <section id="beranda" class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-800 to-brand-700 text-white">
           <div class="absolute inset-0 opacity-10 pointer-events-none"
             style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
@@ -1944,13 +1283,13 @@
 
                 <div class="flex flex-col sm:flex-row gap-3 pt-1">
                   <a href="https://wa.me/6281214749194?text=Halo%20GJ%20SERVICE%20(Ai%20Teti),%20saya%20ingin%20booking%20layanan%20service..."
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-lg shadow-emerald-950/30 flex items-center justify-center gap-2 transition">
                     <i data-lucide="message-circle" class="w-5 h-5"></i>
                     Booking via WA Ai Teti
                   </a>
                   <a href="https://wa.me/6288809857487?text=Halo%20GJ%20SERVICE%20(Pak%20Wawan),%20saya%20ingin%20konsultasi%20/%20booking%20service..."
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     class="px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
                     <i data-lucide="wrench" class="w-5 h-5"></i>
                     Hubungi Teknis (Wawan)
@@ -1965,13 +1304,11 @@
                 </div>
               </div>
 
-              <!-- Right Hero Visual Showcase: 2 Ilustrasi Vektor Utama + Kartu Ringkasan -->
               <div class="lg:col-span-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   ${SHOP_PROFILE.heroGallery.map(item => `
                     <div class="relative rounded-2xl overflow-hidden h-44 sm:h-48 border-2 border-white/20 shadow-xl group bg-navy-900">
-                      <img src="${item.image}" alt="${item.title}"
-                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                      ${renderServiceImg(item.media, item.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
                       <div class="absolute bottom-3 left-3 right-3">
                         <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase">${item.badge}</span>
@@ -2026,7 +1363,7 @@
                 <p class="text-sm text-slate-500 mt-1">${acDiv.subtitle}</p>
               </div>
               <a href="https://wa.me/6281214749194?text=Halo%20GJ%20SERVICE,%20saya%20mau%20tanya%20jadwal%20service%20AC%20/%20Cuci%20Toren"
-                target="_blank"
+                target="_blank" rel="noopener noreferrer"
                 class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5 self-start sm:self-auto">
                 <i data-lucide="calendar-check" class="w-4 h-4"></i> Jadwalkan Teknisi AC
               </a>
@@ -2037,8 +1374,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:border-brand-300 transition flex flex-col justify-between group">
                   <div>
                     <div class="relative h-44 bg-navy-900 overflow-hidden">
-                      <img src="${srv.image}" alt="${srv.name}"
-                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                      ${renderServiceImg(srv.media, srv.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
                       <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-navy-800 text-[10px] font-extrabold shadow-xs">
                         ${srv.badge}
@@ -2055,7 +1391,7 @@
                   <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-400">Garansi Pengerjaan</span>
                     <a href="https://wa.me/6281214749194?text=${encodeURIComponent('Halo GJ SERVICE, saya ingin pesan layanan: ' + srv.name)}"
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       class="text-xs font-extrabold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
                       Pesan via WA <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                     </a>
@@ -2076,7 +1412,7 @@
                 <p class="text-sm text-slate-500 mt-1">${motorDiv.subtitle}</p>
               </div>
               <a href="https://wa.me/6288809857487?text=Halo%20GJ%20SERVICE%20(Wawan),%20saya%20mau%20booking%20service%20motor%20/%20sepeda%20listrik"
-                target="_blank"
+                target="_blank" rel="noopener noreferrer"
                 class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm inline-flex items-center gap-1.5 self-start sm:self-auto">
                 <i data-lucide="wrench" class="w-4 h-4"></i> Konsultasi Bengkel
               </a>
@@ -2087,8 +1423,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:border-amber-400 transition flex flex-col justify-between group">
                   <div>
                     <div class="relative h-44 bg-slate-900 overflow-hidden">
-                      <img src="${srv.image}" alt="${srv.name}"
-                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                      ${renderServiceImg(srv.media, srv.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent"></div>
                       <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow-xs">
                         ${srv.badge}
@@ -2105,7 +1440,7 @@
                   <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-400">Teknisi Berpengalaman</span>
                     <a href="https://wa.me/6288809857487?text=${encodeURIComponent('Halo GJ SERVICE, saya ingin booking layanan: ' + srv.name)}"
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       class="text-xs font-extrabold text-amber-700 hover:text-slate-900 inline-flex items-center gap-1">
                       Booking WA <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                     </a>
@@ -2194,7 +1529,7 @@
                 <h4 class="font-extrabold text-sm uppercase tracking-wider text-amber-300">Kontak Resmi & Booking WA</h4>
                 <div class="space-y-2.5">
                   ${SHOP_PROFILE.contacts.map(c => `
-                    <a href="https://wa.me/${c.phoneWa}" target="_blank"
+                    <a href="https://wa.me/${c.phoneWa}" target="_blank" rel="noopener noreferrer"
                       class="flex items-center justify-between p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
                       <div>
                         <p class="text-sm font-extrabold text-white">${c.name}</p>
@@ -2218,7 +1553,7 @@
                     </p>
                   </div>
                   <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Jl. Kertasari Bengle Jalan Irigasi Majalaya Karawang')}"
-                    target="_blank"
+                    target="_blank" rel="noopener noreferrer"
                     class="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-300 hover:text-amber-300 transition">
                     <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Buka Petunjuk Arah di Google Maps &rarr;
                   </a>
@@ -2228,14 +1563,17 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
               <p>&copy; ${new Date().getFullYear()} <strong>GJ SERVICE</strong> — Majalaya Karawang. Hak Cipta Dilindungi.</p>
-             </div>
+              <button id="btn-footer-login" class="text-slate-300 hover:text-amber-300 font-bold underline">
+                Akses Login Admin & Portal Pelanggan
+              </button>
+            </div>
           </div>
         </footer>
       `;
     };
 
     // -------------------------------------------------------------------------
-    // MODAL: HYBRID LOGIN (ADMIN & PORTAL PELANGGAN + QUICK LOGIN PREVIEW)
+    // MODAL: HYBRID LOGIN (ADMIN EMAIL/PASSWORD & PELANGGAN ID/WA + PIN)
     // -------------------------------------------------------------------------
     const openLoginModal = (initialMode = 'admin') => {
       openModal(`
@@ -2270,14 +1608,12 @@
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Admin</label>
               <input type="email" id="admin-email" required
-                value="${IS_PREVIEW ? 'admin@gjservice.com' : ''}"
                 placeholder="admin@gjservice.com"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
               <input type="password" id="admin-password" required
-                value="${IS_PREVIEW ? 'admin123' : ''}"
                 placeholder="••••••••"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm transition" />
             </div>
@@ -2287,30 +1623,18 @@
               <span>Masuk ke Dashboard Admin</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-
-            ${IS_PREVIEW ? `
-              <div class="pt-3 border-t border-slate-100 space-y-2">
-                <p class="text-[11px] font-bold text-slate-400 uppercase text-center">Pintasan Mode Preview (1-Klik)</p>
-                <button type="button" id="btn-quick-login-admin"
-                  class="w-full py-2.5 px-4 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
-                  <i data-lucide="zap" class="w-4 h-4"></i> Quick Login Admin (Preview)
-                </button>
-              </div>
-            ` : ''}
           </form>
 
           <form id="form-login-customer" class="mt-5 space-y-4 ${initialMode === 'customer' ? '' : 'hidden'}">
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">ID Pelanggan (QR) atau No. WhatsApp</label>
               <input type="text" id="cust-identifier" required
-                value="${IS_PREVIEW ? 'GJ-MTR-2026-3105' : ''}"
                 placeholder="Contoh: GJ-AC-2026-8492 atau 081234567890"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm transition" />
             </div>
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Akses Pelanggan</label>
               <input type="password" id="cust-pin" required
-                value="${IS_PREVIEW ? '5678' : ''}"
                 placeholder="4-6 digit PIN"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none text-sm transition" />
             </div>
@@ -2320,16 +1644,6 @@
               <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i>
               <span>Buka Kartu Member & Struk Service</span>
             </button>
-
-            ${IS_PREVIEW ? `
-              <div class="pt-3 border-t border-slate-100 space-y-2">
-                <p class="text-[11px] font-bold text-slate-400 uppercase text-center">Pintasan Mode Preview (1-Klik)</p>
-                <button type="button" id="btn-quick-login-customer"
-                  class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition">
-                  <i data-lucide="user-check" class="w-4 h-4"></i> Quick Login Pelanggan Demo (Siti Aminah)
-                </button>
-              </div>
-            ` : ''}
           </form>
         </div>
       `, 'max-w-md');
@@ -2370,14 +1684,6 @@
           document.getElementById('cust-pin').value.trim()
         );
       });
-
-      document.getElementById('btn-quick-login-admin')?.addEventListener('click', () => {
-        handleAdminLogin('admin@gjservice.com', 'admin123');
-      });
-
-      document.getElementById('btn-quick-login-customer')?.addEventListener('click', () => {
-        handleCustomerLogin('GJ-MTR-2026-3105', '5678');
-      });
     };
 
     // -------------------------------------------------------------------------
@@ -2391,7 +1697,6 @@
         .sort((a, b) => (b.service_date || '').localeCompare(a.service_date || ''));
 
       return `
-        ${renderPreviewBanner()}
         <div class="min-h-screen bg-[#F4F7FA] pb-16">
           <header class="bg-navy-800 text-white shadow-md sticky top-0 z-30">
             <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -2477,7 +1782,7 @@
                           <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-[11px] font-extrabold text-navy-800 bg-slate-100 px-2 py-0.5 rounded">${rec.invoice_no || rec.id}</span>
                             <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${badge.bg}">${rec.category}</span>
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
                               ${isPaid ? 'LUNAS' : 'BELUM LUNAS'}
                             </span>
                           </div>
@@ -2551,9 +1856,8 @@
       else if (state.activeTab === 'templates') mainContent = renderTemplatesTab();
 
       return `
-        ${renderPreviewBanner()}
         <div class="min-h-screen flex bg-[#F4F7FA]">
-          <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 ${IS_PREVIEW ? 'lg:top-9' : 'lg:top-0'} bg-navy-800 text-white z-30 shadow-xl transition-transform duration-300 ${state.sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}">
+          <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 top-0 bg-navy-800 text-white z-30 shadow-xl transition-transform duration-300 ${state.sidebarCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}">
             <div class="p-5 border-b border-white/10 flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-full bg-brand-600 border-2 border-amber-400 flex items-center justify-center shadow-md font-black text-sm text-white shrink-0">
@@ -2600,7 +1904,7 @@
           </aside>
 
           <div class="flex-1 ${state.sidebarCollapsed ? 'lg:pl-0' : 'lg:pl-64'} flex flex-col min-w-0 pb-24 lg:pb-10 transition-all duration-300">
-            <div class="hidden lg:flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 py-2.5 sticky ${IS_PREVIEW ? 'top-9' : 'top-0'} z-20">
+            <div class="hidden lg:flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 py-2.5 sticky top-0 z-20">
               <div class="flex items-center gap-3">
                 <button id="btn-toggle-sidebar"
                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-extrabold border border-slate-200/80 transition">
@@ -2621,7 +1925,7 @@
                 ` : ''}
               </div>
               <div class="flex items-center gap-3 text-xs text-slate-500">
-                <span class="font-semibold">${SHOP_PROFILE.name} — Majalaya Karawang (Supabase DB)</span>
+                <span class="font-semibold">${SHOP_PROFILE.name} — Majalaya Karawang</span>
               </div>
             </div>
 
@@ -2875,8 +2179,8 @@
 
             ${dueReminders.length === 0 ? `
               <div class="text-center py-10 bg-slate-50 rounded-xl">
-                <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-500 mx-auto mb-2"></i>
-                <p class="text-sm font-bold text-slate-700">Semua jadwal pelanggan masih aman!</p>
+                <i data-lucide="calendar-check" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-bold text-slate-600">Tidak ada jadwal reminder jatuh tempo dalam 14 hari ke depan.</p>
               </div>
             ` : `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3799,7 +3103,7 @@
                     placeholder="Tempel teks string QRIS Anda yang berawalan 000201010211... agar nominal tagihan faktur otomatis terisi saat pelanggan scan!"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono leading-relaxed focus:bg-white focus:border-brand-600 outline-none">${qs.qris_payload || ''}</textarea>
                   <p class="text-[11px] text-slate-400 mt-1">
-                    Tips: Scan kartu QRIS toko Anda memakai aplikasi QR Reader biasa untuk menyalin teks <code>000201...</code>, lalu tempel di atas. Sistem otomatis menghitung CRC-16 EMVCo dan menyisipkan nominal tagihan!
+                    Scan kartu QRIS toko memakai QR Reader untuk menyalin teks <code>000201...</code>, lalu tempel di atas. Sistem otomatis menghitung CRC-16 EMVCo dan menyisipkan nominal tagihan.
                   </p>
                 </div>
 
@@ -3864,43 +3168,51 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${state.templates.map(tpl => {
-                const badge = getCategoryBadge(tpl.category_name);
-                return `
-                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4">
-                    <div>
-                      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                          <div class="w-9 h-9 rounded-xl ${badge.iconBg} flex items-center justify-center">
-                            <i data-lucide="${badge.icon}" class="w-4 h-4"></i>
+            ${state.templates.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <i data-lucide="message-square-plus" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-bold text-slate-600">Belum ada template kategori di tabel <code>service_templates</code>.</p>
+                <p class="text-xs text-slate-400 mt-1">Klik "Tambah Kategori Jasa" untuk membuat template pengingat WA.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${state.templates.map(tpl => {
+                  const badge = getCategoryBadge(tpl.category_name);
+                  return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                          <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl ${badge.iconBg} flex items-center justify-center">
+                              <i data-lucide="${badge.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                              <h3 class="font-extrabold text-base text-slate-900">${tpl.category_name}</h3>
+                              <span class="text-xs font-semibold text-brand-600">Default Interval: ${tpl.default_interval_days} Hari</span>
+                            </div>
                           </div>
-                          <div>
-                            <h3 class="font-extrabold text-base text-slate-900">${tpl.category_name}</h3>
-                            <span class="text-xs font-semibold text-brand-600">Default Interval: ${tpl.default_interval_days} Hari</span>
+                          <div class="flex items-center gap-1">
+                            <button data-edit-tpl="${tpl.id}" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">
+                              <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button data-delete-tpl="${tpl.id}" class="p-2 rounded-lg hover:bg-rose-50 text-rose-600">
+                              <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
                           </div>
                         </div>
-                        <div class="flex items-center gap-1">
-                          <button data-edit-tpl="${tpl.id}" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600">
-                            <i data-lucide="edit-3" class="w-4 h-4"></i>
-                          </button>
-                          <button data-delete-tpl="${tpl.id}" class="p-2 rounded-lg hover:bg-rose-50 text-rose-600">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                          </button>
-                        </div>
-                      </div>
 
-                      <div class="mt-3">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Preview Pesan WA:</span>
-                        <p class="mt-1 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
-                          ${tpl.wa_message_template}
-                        </p>
+                        <div class="mt-3">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Preview Pesan WA:</span>
+                          <p class="mt-1 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+                            ${tpl.wa_message_template}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -4021,7 +3333,7 @@
             <div class="text-center text-[11px] text-slate-500 space-y-1 pt-1">
               <p class="font-bold text-slate-700">Jadwal Service Berikutnya: ${formatDateID(rec.next_service_date)}</p>
               ${rec.notes ? `<p class="italic text-slate-500">Catatan: ${rec.notes}</p>` : ''}
-              <p class="pt-1 text-[10px] text-slate-400">Terima kasih atas kepercayaan Anda pada GJ SERVICE!</p>
+              <p class="pt-1 text-[10px] text-slate-400">Terima kasih atas kepercayaan Anda pada GJ SERVICE.</p>
             </div>
           </div>
 
@@ -4816,7 +4128,7 @@
         });
       });
 
-      // Dashboard Search Input (stabil tanpa kehilangan fokus kursor)
+      // Dashboard Search Input
       const searchInput = document.getElementById('dashboard-search-input');
       if (searchInput) {
         searchInput.addEventListener('input', (e) => {
